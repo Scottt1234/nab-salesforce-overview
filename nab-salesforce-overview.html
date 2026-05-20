@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three Salesforce solutions for NAB · Reference overview</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="components.css" />
+  <link rel="stylesheet" href="animation.css" />
+  <style>
+    /* ───────────────────────────────────────────────────────────
+       NAB brand override — red #D71920 + black accents
+       ─────────────────────────────────────────────────────────── */
+    :root {
+      --accent:   #D71920;
+      --accent-l: #FF3D45;
+      --nab-black: #000000;
+    }
+
+    html { scroll-behavior: smooth; }
+    html, body { background: #FAFAFB; }
+
+    /* Cobrand pill (Salesforce + NAB) */
+    .cobrand-pill {
+      position: fixed; top: 18px; left: 24px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 40px; padding: 8px 18px 8px 14px;
+      display: flex; align-items: center; gap: 12px;
+      z-index: 200;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.08);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .cobrand-divider { width:1px; height:20px; background:#E5E5E5; }
+    .cobrand-customer {
+      font-size:12px; font-weight:700; color:var(--accent);
+      letter-spacing:0.06em; text-transform:uppercase;
+    }
+    .cobrand-label {
+      font-size:11px; color:var(--muted);
+      letter-spacing:0.02em;
+    }
+
+    /* NAB-red mini logo lockup (text-based) */
+    .nab-mark {
+      display: inline-flex; align-items: center;
+      background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 12px; letter-spacing: 0.08em;
+      padding: 4px 8px; border-radius: 3px;
+    }
+
+    /* Page-level layout */
+    .page { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+
+    /* Hero strip */
+    .doc-hero {
+      background:
+        radial-gradient(ellipse at top right, rgba(215,25,32,0.08), transparent 60%),
+        linear-gradient(180deg, #0A0A0A 0%, #1A1A1D 100%);
+      color: #fff;
+      padding: 110px 0 90px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--accent);
+    }
+    .doc-hero .page { position: relative; z-index: 2; }
+    .doc-hero::before {
+      content: '';
+      position: absolute; top: 0; right: 0; width: 50%; height: 100%;
+      background:
+        radial-gradient(circle at 70% 30%, rgba(215,25,32,0.12), transparent 50%);
+      pointer-events: none;
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.6);
+      margin-bottom: 22px;
+    }
+    .doc-eyebrow::before {
+      content: ''; width: 24px; height: 2px;
+      background: var(--accent); border-radius: 2px;
+    }
+    .doc-hero h1 {
+      font-size: clamp(34px, 4.4vw, 56px);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -0.025em; color: #fff;
+      max-width: 820px; margin-bottom: 22px;
+    }
+    .doc-hero h1 em {
+      font-style: normal; color: var(--accent-l);
+    }
+    .doc-hero p.lede {
+      font-size: 17px; color: rgba(255,255,255,0.7);
+      line-height: 1.65; max-width: 720px;
+      margin-bottom: 40px;
+    }
+    .toc {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin-top: 32px;
+    }
+    .toc-item {
+      display: block;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px 18px;
+      text-decoration: none; color: #fff;
+      transition: background 0.15s, transform 0.15s, border-color 0.15s;
+    }
+    .toc-item:hover {
+      background: rgba(215,25,32,0.12);
+      border-left-color: var(--accent-l);
+      transform: translateY(-1px);
+    }
+    .toc-num {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      color: var(--accent-l); margin-bottom: 4px;
+    }
+    .toc-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .toc-tag { font-size: 11px; color: rgba(255,255,255,0.55); }
+
+    /* Solution section ───────────────────────────────────────────── */
+    .sol-section {
+      padding: 100px 0 60px;
+      border-bottom: 1px solid var(--gray-200);
+      background: #fff;
+    }
+    .sol-section.alt { background: #FAFAFB; }
+    .sol-section:last-of-type { border-bottom: none; }
+
+    .sol-anchor { position: relative; top: -40px; visibility: hidden; }
+
+    .sol-num-block {
+      display: flex; align-items: baseline; gap: 16px;
+      margin-bottom: 28px;
+    }
+    .sol-num {
+      font-family: var(--font-display);
+      font-size: 64px; font-weight: 700; color: var(--accent);
+      letter-spacing: -0.04em; line-height: 0.8;
+    }
+    .sol-tag {
+      display: inline-block;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 8px;
+    }
+    .sol-name {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 3.4vw, 44px);
+      font-weight: 700; color: var(--nab-black);
+      letter-spacing: -0.025em; line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .sol-product {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .sol-product img { width: 22px; height: 22px; }
+
+    .sol-headline {
+      font-size: 22px; color: var(--nab-black);
+      line-height: 1.45; font-weight: 400;
+      max-width: 820px; margin-bottom: 40px;
+    }
+    .sol-headline strong { font-weight: 700; }
+
+    /* Two-column "what / why" layout */
+    .sol-cols {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 40px; margin-bottom: 56px;
+    }
+    .sol-col-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sol-col-label::before {
+      content: ''; width: 18px; height: 2px;
+      background: var(--accent); border-radius: 2px;
+    }
+    .sol-col h3 {
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 700; color: var(--nab-black);
+      line-height: 1.25; margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .sol-col p {
+      font-size: 15px; line-height: 1.7; color: var(--body);
+      margin-bottom: 14px;
+    }
+    .sol-col p strong { color: var(--nab-black); }
+
+    /* Pull-quote NAB voice */
+    .sol-voice {
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+      background: rgba(215,25,32,0.04);
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0 0;
+      font-size: 14px; line-height: 1.6; color: var(--nab-black);
+      font-style: italic;
+    }
+    .sol-voice cite {
+      display: block; font-style: normal; font-size: 11px;
+      color: var(--muted); margin-top: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Snapshot row: who uses it + what's involved */
+    .snapshot {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+    .snap-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 24px 26px;
+    }
+    .snap-card.dark {
+      background: var(--nab-black);
+      border-color: var(--nab-black);
+      color: #fff;
+    }
+    .snap-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .snap-card.dark .snap-label { color: var(--accent-l); }
+    .snap-card h4 {
+      font-family: var(--font-display);
+      font-size: 16px; font-weight: 700; color: var(--nab-black);
+      margin-bottom: 14px;
+    }
+    .snap-card.dark h4 { color: #fff; }
+    .ref-list {
+      list-style: none; padding: 0; margin: 0;
+    }
+    .ref-list li {
+      display: grid; grid-template-columns: 130px 1fr;
+      gap: 14px; padding: 8px 0;
+      border-top: 1px solid var(--gray-100);
+      font-size: 13px; line-height: 1.55;
+    }
+    .ref-list li:first-child { border-top: none; padding-top: 0; }
+    .ref-name { font-weight: 700; color: var(--nab-black); }
+    .ref-desc { color: var(--muted); }
+
+    .snap-card.dark .ref-list li { border-top-color: rgba(255,255,255,0.1); }
+    .snap-card.dark .ref-name { color: #fff; }
+    .snap-card.dark .ref-desc { color: rgba(255,255,255,0.6); }
+
+    .involved-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+    }
+    .inv-cell .inv-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 4px;
+    }
+    .inv-cell .inv-val {
+      font-size: 14px; font-weight: 600; color: #fff;
+      line-height: 1.4;
+    }
+    .inv-cell.span-2 { grid-column: 1 / -1; }
+
+    /* ───────────────────────────────────────────────────────────
+       Animation stage (per-section)
+       ─────────────────────────────────────────────────────────── */
+    .anim-stage {
+      background: linear-gradient(180deg, #0F0F12 0%, #1C1C20 100%);
+      border-radius: 14px;
+      padding: 36px 36px 30px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -20px rgba(0,0,0,0.45);
+    }
+    .anim-stage::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent 60%);
+    }
+    .anim-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .anim-head-meta {
+      display: flex; flex-direction: column;
+    }
+    .anim-eyebrow {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent-l);
+      margin-bottom: 4px;
+    }
+    .anim-title {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 700; color: #fff;
+      letter-spacing: -0.01em;
+    }
+    .anim-replay {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 14px; border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .anim-replay:hover {
+      background: rgba(215,25,32,0.2);
+      border-color: var(--accent);
+    }
+    .anim-replay svg {
+      width: 12px; height: 12px; fill: currentColor;
+    }
+
+    .anim-caption {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      font-size: 12px; line-height: 1.6;
+    }
+    .anim-cap {
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .anim-cap-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      margin-top: 5px; flex-shrink: 0;
+    }
+    .anim-cap.before .anim-cap-dot { background: #696971; }
+    .anim-cap.after  .anim-cap-dot { background: var(--accent); }
+    .anim-cap-label {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .anim-cap.before .anim-cap-label { color: rgba(255,255,255,0.4); }
+    .anim-cap.after  .anim-cap-label { color: var(--accent-l); }
+    .anim-cap-text { color: rgba(255,255,255,0.75); }
+    .anim-cap-text strong { color: #fff; }
+
+    /* ─── ANIMATION 1: Piper on nab.com.au ─── */
+    .a1-stage {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      height: 360px;
+    }
+    .a1-browser {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .a1-browser-bar {
+      background: #ECEDEF;
+      padding: 8px 12px;
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid #D9DBDE;
+    }
+    .a1-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #DCDEE1;
+    }
+    .a1-url {
+      flex: 1;
+      background: #fff;
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 10px; color: #5A5C61;
+      font-family: 'Salesforce Sans', system-ui, sans-serif;
+      margin-left: 8px;
+    }
+    .a1-url .lock { color: #06A59A; margin-right: 4px; }
+    .a1-time {
+      font-size: 10px; color: #888;
+      letter-spacing: 0.04em;
+    }
+    .a1-body {
+      flex: 1; padding: 16px;
+      position: relative;
+      background: linear-gradient(180deg, #fff 0%, #F5F6F8 100%);
+    }
+    .a1-page-h {
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 700; color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .a1-calc {
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .a1-calc-h {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .a1-input {
+      background: #F5F6F8;
+      border-radius: 3px;
+      height: 16px; margin-bottom: 5px;
+      position: relative;
+    }
+    .a1-input.amount {
+      display: flex; align-items: center; padding: 0 8px;
+      font-size: 10px; font-weight: 700; color: var(--nab-black);
+    }
+    .a1-input.amount::before { content: '$'; color: #5A5C61; margin-right: 2px; }
+    .a1-result {
+      font-size: 10px; color: var(--muted);
+      padding-top: 6px; border-top: 1px solid #F0F0F0;
+    }
+    .a1-result strong { color: var(--nab-black); font-size: 12px; }
+    .a1-tries {
+      position: absolute; right: 14px; top: 14px;
+      font-size: 9px; font-weight: 700;
+      color: rgba(0,0,0,0.4);
+      letter-spacing: 0.04em;
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .a1-tries.show { opacity: 1; }
+    .a1-tries .num { color: var(--accent); font-size: 11px; }
+
+    /* Piper chat bubble */
+    .a1-chat {
+      position: absolute;
+      bottom: 16px; right: 16px;
+      width: 240px;
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      padding: 14px 14px 12px;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity 0.4s, transform 0.4s;
+      z-index: 5;
+    }
+    .a1-chat.show { opacity: 1; transform: translateY(0); }
+    .a1-chat-h {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .a1-chat-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #FF6B73);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+    }
+    .a1-chat-name {
+      font-size: 11px; font-weight: 700; color: var(--nab-black);
+    }
+    .a1-chat-status {
+      font-size: 9px; color: #06A59A;
+      display: flex; align-items: center; gap: 4px;
+      margin-top: 1px;
+    }
+    .a1-chat-status::before {
+      content: '';
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #06A59A;
+    }
+    .a1-chat-msg {
+      font-size: 11px; color: var(--body);
+      line-height: 1.5;
+      background: #F5F6F8;
+      padding: 8px 10px;
+      border-radius: 10px 10px 10px 2px;
+      margin-bottom: 6px;
+    }
+    .a1-chat-msg.user {
+      background: var(--nab-black);
+      color: #fff;
+      border-radius: 10px 10px 2px 10px;
+      align-self: flex-end;
+      margin-left: 32px;
+      opacity: 0; transform: translateY(4px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .a1-chat-msg.user.show {
+      opacity: 1; transform: translateY(0);
+    }
+    .a1-chat-typing {
+      display: inline-flex; gap: 3px;
+      padding: 8px 12px;
+      background: #F5F6F8;
+      border-radius: 10px;
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .a1-chat-typing.show { opacity: 1; }
+    .a1-chat-typing span {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: #B0B2B6;
+      animation: bounce 1.2s infinite;
+    }
+    .a1-chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+    .a1-chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* FSC panel (Piper) */
+    .a1-fsc {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .a1-fsc-bar {
+      background: #032D60;
+      padding: 8px 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .a1-fsc-logo {
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .a1-fsc-logo img { width: 14px; height: 14px; }
+    .a1-fsc-title {
+      font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85);
+      letter-spacing: 0.04em;
+    }
+    .a1-fsc-tab {
+      font-size: 9px; color: rgba(255,255,255,0.5);
+      margin-left: auto;
+    }
+    .a1-fsc-body {
+      flex: 1; padding: 14px 16px;
+      background: #F3F3F3;
+      position: relative;
+    }
+    .a1-fsc-empty {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%; flex-direction: column;
+      color: #B0B2B6; font-size: 11px;
+      gap: 8px;
+      transition: opacity 0.4s;
+    }
+    .a1-fsc-empty.hide { opacity: 0; }
+    .a1-fsc-empty-icon {
+      font-size: 24px; opacity: 0.4;
+    }
+    .a1-fsc-record {
+      position: absolute; inset: 14px 16px;
+      background: #fff;
+      border-radius: 6px;
+      padding: 14px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.4s, transform 0.4s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .a1-fsc-record.show {
+      opacity: 1; transform: translateY(0);
+    }
+    .a1-fsc-rec-h {
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 8px; border-bottom: 1px solid #F0F0F0;
+      margin-bottom: 10px;
+    }
+    .a1-fsc-rec-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, #066AFE, #00B3FF);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+    }
+    .a1-fsc-rec-name { font-size: 12px; font-weight: 700; color: var(--nab-black); }
+    .a1-fsc-rec-tag {
+      font-size: 8px; color: #fff;
+      background: #06A59A;
+      padding: 1px 6px; border-radius: 8px;
+      letter-spacing: 0.05em; font-weight: 700;
+      text-transform: uppercase;
+      margin-left: auto;
+    }
+    .a1-fsc-rec-row {
+      display: grid; grid-template-columns: 90px 1fr;
+      gap: 10px; padding: 5px 0;
+      font-size: 10px;
+    }
+    .a1-fsc-rec-row .lbl { color: #5A5C61; }
+    .a1-fsc-rec-row .val { color: var(--nab-black); font-weight: 600; }
+    .a1-fsc-meeting {
+      margin-top: 10px;
+      background: rgba(215,25,32,0.06);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 0 4px 4px 0;
+    }
+    .a1-fsc-meeting-h {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent); margin-bottom: 3px;
+    }
+    .a1-fsc-meeting-t {
+      font-size: 11px; font-weight: 700; color: var(--nab-black);
+    }
+    .a1-fsc-meeting-s {
+      font-size: 10px; color: var(--muted); margin-top: 2px;
+    }
+
+    /* Curtain that fades the browser when she's leaving */
+    .a1-leave-overlay {
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.6);
+      opacity: 0; transition: opacity 0.5s;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .a1-leave-overlay.show { opacity: 1; }
+
+    /* ─── ANIMATION 2: Agentforce SDR split timeline ─── */
+    .a2-stage {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      height: 420px;
+    }
+    .a2-panel {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex; flex-direction: column;
+      border-top: 3px solid #999;
+      position: relative;
+      overflow: hidden;
+    }
+    .a2-panel.bad { border-top-color: #696971; }
+    .a2-panel.good { border-top-color: var(--accent); }
+    .a2-panel-h {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid #F0F0F0;
+    }
+    .a2-panel-title {
+      font-size: 11px; font-weight: 700;
+      color: var(--nab-black);
+      letter-spacing: 0.04em;
+    }
+    .a2-panel-tag {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px; border-radius: 10px;
+    }
+    .a2-panel.bad .a2-panel-tag {
+      color: #696971; background: #F0F0F1; border: 1px solid #E5E5E5;
+    }
+    .a2-panel.good .a2-panel-tag {
+      color: var(--accent); background: rgba(215,25,32,0.08);
+      border: 1px solid rgba(215,25,32,0.2);
+    }
+
+    .a2-week {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 4px; margin-bottom: 14px;
+    }
+    .a2-day {
+      text-align: center;
+      padding: 4px 0;
+      border-radius: 4px;
+      font-size: 9px; font-weight: 700;
+      color: #B0B2B6;
+      letter-spacing: 0.06em;
+      background: #F5F6F8;
+      border: 1px solid #ECEDEF;
+      transition: all 0.3s;
+    }
+    .a2-day.active {
+      color: #fff;
+      background: var(--nab-black);
+      border-color: var(--nab-black);
+    }
+    .a2-panel.good .a2-day.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .a2-feed {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .a2-event {
+      display: flex; gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #F0F0F0;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .a2-event.show { opacity: 1; transform: translateY(0); }
+    .a2-event-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 4px;
+      background: #B0B2B6;
+    }
+    .a2-event.email .a2-event-dot { background: #066AFE; }
+    .a2-event.reply .a2-event-dot { background: #06A59A; }
+    .a2-event.cold .a2-event-dot { background: #B0B2B6; }
+    .a2-event.lost .a2-event-dot { background: #696971; }
+    .a2-event.meet .a2-event-dot { background: var(--accent); }
+    .a2-event.won  .a2-event-dot { background: var(--accent); }
+    .a2-event-body { flex: 1; }
+    .a2-event-day {
+      font-size: 8px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #B0B2B6; margin-bottom: 2px;
+    }
+    .a2-event-text {
+      font-size: 11px; color: var(--nab-black);
+      line-height: 1.45;
+    }
+    .a2-event-text strong { font-weight: 700; }
+    .a2-event.cold .a2-event-text,
+    .a2-event.lost .a2-event-text { color: #696971; }
+
+    .a2-outcome {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 11px; font-weight: 700;
+      text-align: center;
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .a2-outcome.show { opacity: 1; }
+    .a2-panel.bad .a2-outcome {
+      background: #F0F0F1; color: #696971;
+      border: 1px solid #E5E5E5;
+    }
+    .a2-panel.good .a2-outcome {
+      background: var(--accent); color: #fff;
+    }
+
+    /* ─── ANIMATION 3: DM&A renewal moment ─── */
+    .a3-stage {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      height: 380px;
+    }
+    .a3-panel {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+    }
+    .a3-panel-bar {
+      background: #032D60;
+      padding: 8px 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .a3-panel.bad .a3-panel-bar {
+      background: #696971;
+    }
+    .a3-panel-bar img { width: 14px; height: 14px; }
+    .a3-panel-bar .lbl {
+      font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85);
+      letter-spacing: 0.04em;
+    }
+    .a3-panel-bar .clock {
+      margin-left: auto;
+      font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.6);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .a3-panel-body {
+      flex: 1;
+      padding: 14px;
+      background: #F3F3F3;
+      position: relative;
+    }
+
+    /* Top alert card shared in both */
+    .a3-alert {
+      background: #fff;
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border-left: 3px solid var(--accent);
+      margin-bottom: 10px;
+    }
+    .a3-alert-h {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .a3-alert-name {
+      font-size: 11px; font-weight: 700; color: var(--nab-black);
+    }
+    .a3-alert-amt {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+    .a3-alert-meta {
+      font-size: 9px; color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Bad path — Outlook + intranet shuffle */
+    .a3-outlook {
+      background: #fff;
+      border-radius: 6px;
+      padding: 12px;
+      flex: 1;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .a3-outlook-h {
+      display: flex; align-items: center; gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F0F0F0;
+      margin-bottom: 8px;
+    }
+    .a3-outlook-h .app {
+      font-size: 10px; font-weight: 700; color: #0078D4;
+      letter-spacing: 0.04em;
+    }
+    .a3-outlook-h .away {
+      margin-left: auto;
+      font-size: 9px; color: var(--muted);
+    }
+    .a3-outlook-row {
+      font-size: 10px; color: var(--nab-black);
+      padding: 4px 0;
+      border-bottom: 1px dashed #F0F0F0;
+      display: flex; gap: 6px;
+    }
+    .a3-outlook-row .field { color: #5A5C61; min-width: 38px; }
+    .a3-outlook-row .val { font-weight: 600; }
+    .a3-outlook-body {
+      margin-top: 6px;
+      font-size: 10px; color: var(--body);
+      line-height: 1.6;
+      min-height: 50px;
+    }
+    .a3-outlook-cursor {
+      display: inline-block; width: 1px; height: 11px;
+      background: var(--nab-black);
+      vertical-align: middle;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+    .a3-search-pop {
+      position: absolute;
+      top: 20px; right: 14px;
+      width: 130px;
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 9px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 3;
+    }
+    .a3-search-pop.show { opacity: 1; transform: translateY(0); }
+    .a3-search-pop .sp-h {
+      font-weight: 700; color: var(--accent);
+      font-size: 9px; letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .a3-search-pop .sp-row {
+      display: flex; justify-content: space-between;
+      padding: 2px 0;
+      color: var(--muted);
+    }
+    .a3-search-pop .sp-row.found {
+      color: var(--nab-black); font-weight: 600;
+    }
+    .a3-bad-outcome {
+      position: absolute;
+      inset: 0;
+      background: rgba(105,105,113,0.92);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.4s;
+      backdrop-filter: blur(2px);
+    }
+    .a3-bad-outcome.show { opacity: 1; }
+    .a3-bad-outcome .h {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
+    }
+    .a3-bad-outcome .s {
+      font-size: 11px; color: rgba(255,255,255,0.7);
+    }
+
+    /* Good path — DM&A in FSC */
+    .a3-dma-prompt {
+      background: #fff;
+      border-radius: 6px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 10px;
+      border-left: 3px solid var(--accent);
+      opacity: 0; transform: translateX(8px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .a3-dma-prompt.show { opacity: 1; transform: translateX(0); }
+    .a3-dma-prompt-label {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent); margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .a3-dma-prompt-label::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--accent); border-radius: 50%;
+    }
+    .a3-dma-prompt-text {
+      font-size: 11px; color: var(--nab-black);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .a3-dma-btn {
+      display: inline-block; margin-top: 6px;
+      font-size: 10px; font-weight: 700;
+      background: var(--accent); color: #fff;
+      padding: 4px 10px; border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .a3-template {
+      flex: 1;
+      background: #fff;
+      border-radius: 6px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      position: relative;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .a3-template.show { opacity: 1; transform: translateY(0); }
+    .a3-template-h {
+      display: flex; align-items: center; gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F0F0F0;
+      margin-bottom: 8px;
+    }
+    .a3-template-h .lbl {
+      font-size: 10px; font-weight: 700; color: var(--nab-black);
+      letter-spacing: 0.04em;
+    }
+    .a3-template-h .lock {
+      margin-left: auto;
+      font-size: 8px; color: #06A59A;
+      background: rgba(6,165,154,0.1);
+      padding: 2px 6px; border-radius: 8px;
+      font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .a3-template-row {
+      font-size: 10px; padding: 3px 0;
+      display: flex; gap: 6px;
+    }
+    .a3-template-row .field {
+      color: #5A5C61; min-width: 36px;
+    }
+    .a3-template-row .val {
+      color: var(--nab-black); font-weight: 600;
+    }
+    .a3-template-row .val.highlight {
+      background: rgba(215,25,32,0.08);
+      padding: 0 4px; border-radius: 2px;
+    }
+    .a3-template-body {
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--body);
+      line-height: 1.6;
+    }
+    .a3-template-body .merge {
+      background: rgba(215,25,32,0.1);
+      color: var(--accent);
+      padding: 0 4px; border-radius: 2px;
+      font-weight: 600;
+    }
+    .a3-good-outcome {
+      position: absolute;
+      bottom: 14px; left: 14px; right: 14px;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 10px;
+      display: flex; align-items: center; gap: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.4s, transform 0.4s;
+      box-shadow: 0 4px 14px rgba(215,25,32,0.3);
+      z-index: 4;
+    }
+    .a3-good-outcome.show { opacity: 1; transform: translateY(0); }
+    .a3-good-outcome-icon {
+      width: 16px; height: 16px;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+    }
+    .a3-good-outcome-text { font-weight: 600; }
+    .a3-good-outcome-text strong { font-weight: 700; }
+
+    /* ────────────────────────────────────────────────────
+       Closing summary
+       ──────────────────────────────────────────────────── */
+    .summary {
+      background: linear-gradient(180deg, #0A0A0A 0%, #1A1A1D 100%);
+      color: #fff;
+      padding: 90px 0 110px;
+      position: relative;
+      border-top: 3px solid var(--accent);
+    }
+    .summary h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700; letter-spacing: -0.025em;
+      line-height: 1.15; color: #fff;
+      max-width: 720px;
+      margin-bottom: 18px;
+    }
+    .summary h2 em {
+      font-style: normal; color: var(--accent-l);
+    }
+    .summary p.lede {
+      font-size: 16px; line-height: 1.7;
+      color: rgba(255,255,255,0.65);
+      max-width: 660px;
+      margin-bottom: 48px;
+    }
+    .matrix {
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 0;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .matrix-h {
+      padding: 14px 16px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+    }
+    .matrix-cell {
+      padding: 16px;
+      font-size: 13px; color: rgba(255,255,255,0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      line-height: 1.55;
+    }
+    .matrix-cell:nth-child(4n+1) {
+      font-weight: 700; color: #fff;
+      background: rgba(215,25,32,0.06);
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .matrix-cell.muted { color: rgba(255,255,255,0.5); font-size: 12px; }
+    .matrix > div:nth-last-child(-n+4) { border-bottom: none; }
+
+    /* Responsive ── */
+    @media (max-width: 900px) {
+      .page { padding: 0 24px; }
+      .cobrand-pill { left: 16px; padding: 6px 14px; }
+      .toc { grid-template-columns: 1fr; }
+      .sol-cols { grid-template-columns: 1fr; gap: 28px; }
+      .snapshot { grid-template-columns: 1fr; }
+      .a1-stage, .a2-stage, .a3-stage {
+        grid-template-columns: 1fr; height: auto;
+      }
+      .a1-browser, .a1-fsc, .a2-panel, .a3-panel { min-height: 280px; }
+      .matrix {
+        grid-template-columns: 1fr; font-size: 12px;
+      }
+      .matrix-h { display: none; }
+      .matrix-cell:nth-child(4n+1) {
+        font-size: 14px; padding-bottom: 4px;
+        border-right: none;
+      }
+      .matrix-cell { padding: 8px 16px; border-bottom: none; }
+      .matrix-cell:nth-child(4n) {
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+      .anim-caption { grid-template-columns: 1fr; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── COBRAND PILL ─────────────────────────────────────────── -->
+  <div class="cobrand-pill">
+    <img src="assets/logos/Salesforce-Corporate-Logo-Cloud-RBG.svg" width="26" height="26" alt="Salesforce" />
+    <div class="cobrand-divider"></div>
+    <span class="nab-mark">NAB</span>
+    <div class="cobrand-divider"></div>
+    <span class="cobrand-label">Executive overview</span>
+  </div>
+
+  <!-- ─── HERO ─────────────────────────────────────────────────── -->
+  <header class="doc-hero">
+    <div class="page">
+      <div class="doc-eyebrow">Three Salesforce solutions · May 2026</div>
+      <h1>Three solutions, one job<br/><em>turn every moment of intent</em><br/>into a banker conversation.</h1>
+      <p class="lede">Three Salesforce capabilities that map to NAB's proprietary lending growth priority.</p>
+      <div class="toc">
+        <a class="toc-item" href="#sol-piper">
+          <div class="toc-num">01</div>
+          <div class="toc-title">Qualified</div>
+          <div class="toc-tag">AI on nab.com.au · qualify &amp; book in real time</div>
+        </a>
+        <a class="toc-item" href="#sol-sdr">
+          <div class="toc-num">02</div>
+          <div class="toc-title">Agentforce SDR</div>
+          <div class="toc-tag">Automated lead nurture inside FSC</div>
+        </a>
+        <a class="toc-item" href="#sol-dma">
+          <div class="toc-num">03</div>
+          <div class="toc-title">Distributed Marketing &amp; Alerts</div>
+          <div class="toc-tag">Compliant 1-to-1 banker outreach in 60 seconds</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 1 · QUALIFIED (PIPER)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sol-section">
+    <span class="sol-anchor" id="sol-piper"></span>
+    <div class="page">
+
+      <div class="sol-num-block">
+        <div class="sol-num">01</div>
+        <div>
+          <div class="sol-tag">Qualified</div>
+          <div class="sol-name">Capture the 11pm mortgage researcher,<br/>before they leave nab.com.au.</div>
+          <div class="sol-product">
+            AI website agent · routes into Salesforce Financial Services Cloud
+          </div>
+        </div>
+      </div>
+
+      <p class="sol-headline">Qualified is an AI agent that lives on <strong>nab.com.au</strong>. It engages high-intent visitors in the moment — chat, voice, or video — qualifies them against NAB's criteria, and books a meeting straight into a banker's calendar. The banker sees a warm lead in FSC with full context.</p>
+
+      <!-- WHAT / WHY -->
+      <div class="sol-cols">
+        <div class="sol-col">
+          <div class="sol-col-label">What it does</div>
+          <h3>An AI agent that engages, qualifies, and books — 24/7.</h3>
+          <p>Qualified watches visitor behaviour in real time — pages viewed, calculator usage, time on site, return visits — and reaches out to the ones showing intent. It asks NAB-defined qualifying questions, captures answers, and offers the visitor an open meeting slot from the right banker's calendar.</p>
+          <p>Visitors who leave without converting are followed up automatically. Every conversation is logged. <strong>The banker receives a warm, pre-qualified lead in FSC with full context, not a cold form-fill.</strong></p>
+        </div>
+        <div class="sol-col">
+          <div class="sol-col-label">Why it matters to NAB</div>
+          <h3>The leak is on the website. The leak is at night.</h3>
+          <p>nab.com.au receives roughly <strong>7 million visits per month</strong>. Most leave without converting. NAB's stated #1 priority is growing proprietary home lending — every unconverted high-intent visitor is a leaked proprietary opportunity.</p>
+          <p>The 11pm mortgage researcher will not call a branch. She will compare three lenders, abandon two carts, and apply with whichever one engaged her in the moment.</p>
+          <div class="sol-voice">
+            "We're hiring 270+ new bankers to grow proprietary volume. Filling their pipeline is the next constraint."
+            <cite>NAB Personal Bank strategy · 2026</cite>
+          </div>
+        </div>
+      </div>
+
+      <!-- SNAPSHOT -->
+      <div class="snapshot">
+        <div class="snap-card">
+          <div class="snap-label">Who uses it</div>
+          <h4>600+ customers globally — with strong Financial references.</h4>
+          <ul class="ref-list">
+            <li>
+              <span class="ref-name">AlphaSense</span>
+              <span class="ref-desc">Used by JPMorgan — <strong>150% pipeline increase</strong> after deployment. Closest FS analogue published.</span>
+            </li>
+            <li>
+              <span class="ref-name">Amazon, Asana, Zendesk</span>
+              <span class="ref-desc">High-volume B2C/B2B websites — Qualified at the front door.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="snap-card dark">
+          <div class="snap-label">What's involved</div>
+          <h4>Buy, not build.</h4>
+          <div class="involved-grid">
+            <div class="inv-cell">
+              <div class="inv-label">Time to live</div>
+              <div class="inv-val">30 days</div>
+            </div>
+            <div class="inv-cell">
+              <div class="inv-label">Complexity</div>
+              <div class="inv-val">Low–Medium</div>
+            </div>
+            <div class="inv-cell span-2">
+              <div class="inv-label">Prerequisites</div>
+              <div class="inv-val">FSC (NAB has) · Marketo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATION 1 -->
+      <div class="anim-stage" id="anim-piper">
+        <div class="anim-head">
+          <div class="anim-head-meta">
+            <div class="anim-eyebrow">Animation · The 11pm mortgage researcher</div>
+            <div class="anim-title">From invisible visitor to warm banker lead</div>
+          </div>
+          <button class="anim-replay" data-replay="piper">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+            Replay
+          </button>
+        </div>
+
+        <div class="a1-stage">
+          <!-- LEFT · Browser -->
+          <div class="a1-browser">
+            <div class="a1-browser-bar">
+              <span class="a1-dot"></span><span class="a1-dot"></span><span class="a1-dot"></span>
+              <div class="a1-url"><span class="lock">●</span>nab.com.au/home-loans/calculator</div>
+              <div class="a1-time" id="a1-time">10:58 pm</div>
+            </div>
+            <div class="a1-body">
+              <div class="a1-tries" id="a1-tries">
+                Calculator runs · <span class="num" id="a1-tries-num">0</span>
+              </div>
+              <div class="a1-page-h">Home loan repayment calculator</div>
+              <div class="a1-calc">
+                <div class="a1-calc-h">Loan amount</div>
+                <div class="a1-input amount" id="a1-amount">850,000</div>
+                <div class="a1-calc-h" style="margin-top:8px;">Term · Rate</div>
+                <div class="a1-input"></div>
+                <div class="a1-result">Estimated repayment <strong id="a1-repay">$5,182 / mo</strong></div>
+              </div>
+              <div class="a1-leave-overlay" id="a1-leave"></div>
+              <div class="a1-chat" id="a1-chat">
+                <div class="a1-chat-h">
+                  <div class="a1-chat-avatar">Q</div>
+                  <div>
+                    <div class="a1-chat-name">Qualified</div>
+                    <div class="a1-chat-status">Online · NAB lending</div>
+                  </div>
+                </div>
+                <div class="a1-chat-msg" id="a1-msg1">Looks like you're sizing up a home loan around $850K. Want to chat to a banker tomorrow morning — no application needed?</div>
+                <div class="a1-chat-typing" id="a1-typing"><span></span><span></span><span></span></div>
+                <div class="a1-chat-msg user" id="a1-msg2">Yes — 9am works.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT · FSC -->
+          <div class="a1-fsc">
+            <div class="a1-fsc-bar">
+              <div class="a1-fsc-logo"><img src="assets/icons/2d/Financial Services.svg" alt="" /></div>
+              <div class="a1-fsc-title">Salesforce · Financial Services Cloud</div>
+              <div class="a1-fsc-tab">Banker workspace</div>
+            </div>
+            <div class="a1-fsc-body">
+              <div class="a1-fsc-empty" id="a1-empty">
+                <div class="a1-fsc-empty-icon">○</div>
+                <div>No new leads</div>
+              </div>
+              <div class="a1-fsc-record" id="a1-record">
+                <div class="a1-fsc-rec-h">
+                  <div class="a1-fsc-rec-avatar">SC</div>
+                  <div>
+                    <div class="a1-fsc-rec-name">Sarah Chen</div>
+                  </div>
+                  <div class="a1-fsc-rec-tag">Pre-qualified</div>
+                </div>
+                <div class="a1-fsc-rec-row"><span class="lbl">Looking for</span><span class="val">Home loan ~$850K</span></div>
+                <div class="a1-fsc-rec-row"><span class="lbl">Deposit</span><span class="val">20% saved</span></div>
+                <div class="a1-fsc-rec-row"><span class="lbl">Income</span><span class="val">$210K · PAYG</span></div>
+                <div class="a1-fsc-rec-row"><span class="lbl">Stage</span><span class="val">Comparing lenders</span></div>
+                <div class="a1-fsc-meeting">
+                  <div class="a1-fsc-meeting-h">Meeting booked</div>
+                  <div class="a1-fsc-meeting-t">Tomorrow · 9:00 am</div>
+                  <div class="a1-fsc-meeting-s">Banker · J. Patel · 30 min · Video</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="anim-caption">
+          <div class="anim-cap before">
+            <div class="anim-cap-dot"></div>
+            <div>
+              <div class="anim-cap-label">Before</div>
+              <div class="anim-cap-text">Visitor uses the mortgage calculator three times at 11pm and leaves. <strong>Invisible</strong> to the bank. Applies with a competitor on Wednesday.</div>
+            </div>
+          </div>
+          <div class="anim-cap after">
+            <div class="anim-cap-dot"></div>
+            <div>
+              <div class="anim-cap-label">After</div>
+              <div class="anim-cap-text">Qualified engages, qualifies, and books a 9am meeting. <strong>Banker walks into Tuesday morning with a warm lead in FSC.</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 2 · AGENTFORCE SDR
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sol-section alt">
+    <span class="sol-anchor" id="sol-sdr"></span>
+    <div class="page">
+
+      <div class="sol-num-block">
+        <div class="sol-num">02</div>
+        <div>
+          <div class="sol-tag">Agentforce SDR</div>
+          <div class="sol-name">Follow up every lead, persistently,<br/>without adding bankers.</div>
+          <div class="sol-product">
+            AI lead nurture agent · native inside FSC (Financial Services Cloud)
+          </div>
+        </div>
+      </div>
+
+      <p class="sol-headline">An AI agent built into Salesforce FSC that automatically follows up every lead in the CRM — sending personalised emails, answering replies from an approved knowledge library, and handing off the moment a lead is ready to talk. <strong>Every interaction is logged in FSC automatically.</strong></p>
+
+      <!-- WHAT / WHY -->
+      <div class="sol-cols">
+        <div class="sol-col">
+          <div class="sol-col-label">What it does</div>
+          <h3>The patient, persistent SDR — but every lead, every day.</h3>
+          <p>Agentforce SDR runs follow-up for every lead in FSC. It writes the email, sends it, watches for replies, answers questions using an approved knowledge library, and books a meeting when the lead is ready. The banker only gets involved when there's a conversation worth having.</p>
+          <p>It works inside the boundaries set by NAB — tone, knowledge sources, products in scope, escalation rules. <strong>If it doesn't know, it hands to a human. If it does, it answers.</strong></p>
+        </div>
+        <div class="sol-col">
+          <div class="sol-col-label">Why it matters to NAB</div>
+          <h3>The gap isn't intent. It's response speed and persistence.</h3>
+          <p>A banker receives 15 leads on Monday and speaks to four by Friday. <strong>Eleven go cold. Three apply with a competitor.</strong> Adding more bankers doesn't fix the conversion gap on the leads already in the system.</p>
+          <p>NAB has hired 270+ new bankers. Each can only manually follow up so many leads. Agentforce SDR is the lever that makes those bankers 3–5x more productive without changing the headcount equation.</p>
+          <div class="sol-voice">
+            "Same coverage as a team 5x larger" — Asymbl, after deploying Agentforce SDR (logged $575K annual saving, 427% engagement scale).
+          </div>
+        </div>
+      </div>
+
+      <!-- SNAPSHOT -->
+      <div class="snapshot">
+        <div class="snap-card">
+          <div class="snap-label">Who uses it</div>
+          <h4>Already at scale — including in financial services.</h4>
+          <ul class="ref-list">
+            <li>
+              <span class="ref-name">Bank of America</span>
+              <span class="ref-desc">Deployed to <strong>1,000 financial advisers</strong>.</span>
+            </li>
+            <li>
+              <span class="ref-name">Asymbl, Equipter</span>
+              <span class="ref-desc">$575K annual saving · lead follow-up time reduced from ~1 day to hours.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="snap-card dark">
+          <div class="snap-label">What's involved</div>
+          <h4>Buy, configurable.</h4>
+          <div class="involved-grid">
+            <div class="inv-cell">
+              <div class="inv-label">Pilot timeline</div>
+              <div class="inv-val">2–4 weeks</div>
+            </div>
+            <div class="inv-cell">
+              <div class="inv-label">Complexity</div>
+              <div class="inv-val">Medium</div>
+            </div>
+            <div class="inv-cell span-2">
+              <div class="inv-label">Approach</div>
+              <div class="inv-val">Buy + configure</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATION 2 -->
+      <div class="anim-stage" id="anim-sdr">
+        <div class="anim-head">
+          <div class="anim-head-meta">
+            <div class="anim-eyebrow">Animation · A single lead, one week</div>
+            <div class="anim-title">Without Agentforce SDR · vs · With Agentforce SDR</div>
+          </div>
+          <button class="anim-replay" data-replay="sdr">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+            Replay
+          </button>
+        </div>
+
+        <div class="a2-stage">
+
+          <!-- BAD path -->
+          <div class="a2-panel bad">
+            <div class="a2-panel-h">
+              <div class="a2-panel-title">Lead #4471 · Without SDR</div>
+              <div class="a2-panel-tag">Manual follow-up</div>
+            </div>
+            <div class="a2-week" id="a2-bad-week">
+              <div class="a2-day" data-d="0">Mon</div>
+              <div class="a2-day" data-d="1">Tue</div>
+              <div class="a2-day" data-d="2">Wed</div>
+              <div class="a2-day" data-d="3">Thu</div>
+              <div class="a2-day" data-d="4">Fri</div>
+            </div>
+            <div class="a2-feed" id="a2-bad-feed">
+              <div class="a2-event" data-i="1">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Monday</div>
+                  <div class="a2-event-text">Lead enters FSC · <strong>banker in 4 meetings + 12 applications</strong></div>
+                </div>
+              </div>
+              <div class="a2-event cold" data-i="2">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Tue–Thu</div>
+                  <div class="a2-event-text">No outreach. Lead checks two other lenders.</div>
+                </div>
+              </div>
+              <div class="a2-event lost" data-i="3">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Friday</div>
+                  <div class="a2-event-text">Lead lodges application with <strong>competitor</strong>.</div>
+                </div>
+              </div>
+            </div>
+            <div class="a2-outcome" id="a2-bad-out">Lost to competitor</div>
+          </div>
+
+          <!-- GOOD path -->
+          <div class="a2-panel good">
+            <div class="a2-panel-h">
+              <div class="a2-panel-title">Lead #4471 · With Agentforce SDR</div>
+              <div class="a2-panel-tag">AI follow-up</div>
+            </div>
+            <div class="a2-week" id="a2-good-week">
+              <div class="a2-day" data-d="0">Mon</div>
+              <div class="a2-day" data-d="1">Tue</div>
+              <div class="a2-day" data-d="2">Wed</div>
+              <div class="a2-day" data-d="3">Thu</div>
+              <div class="a2-day" data-d="4">Fri</div>
+            </div>
+            <div class="a2-feed" id="a2-good-feed">
+              <div class="a2-event email" data-i="1">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Mon · 9:02 am</div>
+                  <div class="a2-event-text">SDR sends personalised first-touch email.</div>
+                </div>
+              </div>
+              <div class="a2-event reply" data-i="2">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Tue · 8:14 pm</div>
+                  <div class="a2-event-text">Lead replies with question on offset accounts.</div>
+                </div>
+              </div>
+              <div class="a2-event email" data-i="3">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Tue · 8:15 pm</div>
+                  <div class="a2-event-text">SDR answers from approved knowledge library.</div>
+                </div>
+              </div>
+              <div class="a2-event meet" data-i="4">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Thu · 11:40 am</div>
+                  <div class="a2-event-text">Lead books 30-min banker meeting.</div>
+                </div>
+              </div>
+              <div class="a2-event won" data-i="5">
+                <div class="a2-event-dot"></div>
+                <div class="a2-event-body">
+                  <div class="a2-event-day">Banker view</div>
+                  <div class="a2-event-text"><strong>"Pre-qualified · $850K · ready to proceed"</strong> in FSC.</div>
+                </div>
+              </div>
+            </div>
+            <div class="a2-outcome" id="a2-good-out">Application in flight</div>
+          </div>
+
+        </div>
+
+        <div class="anim-caption">
+          <div class="anim-cap before">
+            <div class="anim-cap-dot"></div>
+            <div>
+              <div class="anim-cap-label">Before</div>
+              <div class="anim-cap-text">Banker gets 12 leads Monday, but has 4 busy meetings. <strong>Leads are lost in email and not followed up — and are dead by Friday.</strong></div>
+            </div>
+          </div>
+          <div class="anim-cap after">
+            <div class="anim-cap-dot"></div>
+            <div>
+              <div class="anim-cap-label">After</div>
+              <div class="anim-cap-text">SDR keeps every lead warm, answers their questions, and only escalates when a banker conversation is the next step. <strong>Same banker, 3–5× the conversions.</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 3 · DM&A
+       ════════════════════════════════════════════════════════════ -->
+  <section class="sol-section">
+    <span class="sol-anchor" id="sol-dma"></span>
+    <div class="page">
+
+      <div class="sol-num-block">
+        <div class="sol-num">03</div>
+        <div>
+          <div class="sol-tag">Distributed Marketing &amp; Alerts</div>
+          <div class="sol-name">Act on the customer moment,<br/>without leaving CRM.</div>
+          <div class="sol-product">
+            Compliant 1-to-1 banker outreach · inside FSC
+          </div>
+        </div>
+      </div>
+
+      <p class="sol-headline">A module inside FSC that lets bankers send pre-approved, personalised, compliant emails to customers directly from a CRM record — in under 60 seconds, without leaving Salesforce. <strong>Marketing and compliance lock the templates. Bankers personalise inside defined boundaries.</strong> Every send is tracked, audited, and attributed back to the customer record.</p>
+
+      <!-- WHAT / WHY -->
+      <div class="sol-cols">
+        <div class="sol-col">
+          <div class="sol-col-label">What it does</div>
+          <h3>The fast lane between "I see the moment" and "I acted on it."</h3>
+          <p>FSC prompts the banker with a suggested action — "term deposit maturing, send renewal offer." The banker clicks, picks a pre-approved template, personalises within set boundaries, and sends. The send is logged on the customer record. <strong>Compliance has visibility. Marketing has attribution. The banker has their 45 seconds back.</strong></p>
+          <p>It runs on Marketing Cloud Growth or Advanced Edition as the backend, but the banker experience is entirely inside FSC.</p>
+        </div>
+        <div class="sol-col">
+          <div class="sol-col-label">Why it matters to NAB</div>
+          <h3>NAB's own bankers already named this gap.</h3>
+          <p>NAB's eCRM discovery workshops (May 2026, 20+ exec stakeholders) surfaced the problem in bankers' own words.</p>
+          <div class="sol-voice">
+            "eCRM does nothing for me with respect to Sales."<br/>
+            "Are we using this as a Sales Tool or just a Compliance Tool?"
+            <cite>NAB eCRM discovery findings · May 2026</cite>
+          </div>
+          <p style="margin-top:14px;">When a banker sees a $300K term deposit maturing in 10 days, there is currently <strong>no compliant way to act on that moment from Salesforce</strong>. So they use Outlook. Off-brand, untracked, invisible to compliance.</p>
+        </div>
+      </div>
+
+      <!-- SNAPSHOT -->
+      <div class="snapshot">
+        <div class="snap-card">
+          <div class="snap-label">Who uses it</div>
+          <h4>The predecessor product is already inside financial services.</h4>
+          <ul class="ref-list">
+            <li>
+              <span class="ref-name">Fidelity Investments, Citi</span>
+              <span class="ref-desc">Use predecessor product for adviser &amp; banker comms from within the CRM.</span>
+            </li>
+            <li>
+              <span class="ref-name">NAB, Macquarie</span>
+              <span class="ref-desc">Already use related Salesforce distribution capabilities for <strong>broker networks</strong> — not yet for direct banker outreach.</span>
+            </li>
+            <li>
+              <span class="ref-name">DM&amp;A (rebranded)</span>
+              <span class="ref-desc">Launched Feb 2026. Audited retail-banking case studies still building. Fit validated by NAB's own discovery.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="snap-card dark">
+          <div class="snap-label">What's involved</div>
+          <h4>Buy. Low–medium complexity.</h4>
+          <div class="involved-grid">
+            <div class="inv-cell">
+              <div class="inv-label">Pilot timeline</div>
+              <div class="inv-val">4–8 weeks</div>
+            </div>
+            <div class="inv-cell">
+              <div class="inv-label">Complexity</div>
+              <div class="inv-val">Low–Medium</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATION 3 -->
+      <div class="anim-stage" id="anim-dma">
+        <div class="anim-head">
+          <div class="anim-head-meta">
+            <div class="anim-eyebrow">Animation · Term deposit maturing in 8 days · $280K flagged</div>
+            <div class="anim-title">The 12-minute Outlook detour · vs · 45 seconds inside FSC</div>
+          </div>
+          <button class="anim-replay" data-replay="dma">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+            Replay
+          </button>
+        </div>
+
+        <div class="a3-stage">
+
+          <!-- BAD path: Outlook detour -->
+          <div class="a3-panel bad">
+            <div class="a3-panel-bar">
+              <span class="lbl">Banker desktop · Without DM&amp;A</span>
+              <span class="clock" id="a3-bad-clock">00:00</span>
+            </div>
+            <div class="a3-panel-body">
+              <div class="a3-alert">
+                <div class="a3-alert-h">
+                  <div class="a3-alert-name">Customer · M. Tran</div>
+                  <div class="a3-alert-amt">$280,000</div>
+                </div>
+                <div class="a3-alert-meta">Term deposit matures in 8 days</div>
+              </div>
+              <div class="a3-outlook">
+                <div class="a3-outlook-h">
+                  <span class="app">Outlook</span>
+                  <span class="away">Outside Salesforce</span>
+                </div>
+                <div class="a3-outlook-row"><span class="field">To</span><span class="val" id="a3-bad-to">m.tran@email.com</span></div>
+                <div class="a3-outlook-row"><span class="field">Subj</span><span class="val" id="a3-bad-subj"></span></div>
+                <div class="a3-outlook-body" id="a3-bad-body"></div>
+                <div class="a3-search-pop" id="a3-bad-search">
+                  <div class="sp-h">Intranet · current TD rates</div>
+                  <div class="sp-row">12mo special</div>
+                  <div class="sp-row found">4.65% p.a.</div>
+                  <div class="sp-row">24mo</div>
+                  <div class="sp-row">4.50% p.a.</div>
+                </div>
+              </div>
+              <div class="a3-bad-outcome" id="a3-bad-outcome">
+                <div class="h">Sent at 12:14</div>
+                <div class="s">Off-brand · no FSC record · customer calls competitor</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GOOD path: DM&A in FSC -->
+          <div class="a3-panel good">
+            <div class="a3-panel-bar">
+              <img src="assets/icons/2d/Financial Services.svg" alt="" />
+              <span class="lbl">Salesforce FSC · With DM&amp;A</span>
+              <span class="clock" id="a3-good-clock">00:00</span>
+            </div>
+            <div class="a3-panel-body">
+              <div class="a3-alert">
+                <div class="a3-alert-h">
+                  <div class="a3-alert-name">Customer · M. Tran</div>
+                  <div class="a3-alert-amt">$280,000</div>
+                </div>
+                <div class="a3-alert-meta">Term deposit matures in 8 days</div>
+              </div>
+              <div class="a3-dma-prompt" id="a3-good-prompt">
+                <div class="a3-dma-prompt-label">Recommended action</div>
+                <div class="a3-dma-prompt-text">Send renewal offer to M. Tran</div>
+                <span class="a3-dma-btn">Open DM&amp;A</span>
+              </div>
+              <div class="a3-template" id="a3-good-template">
+                <div class="a3-template-h">
+                  <span class="lbl">Renewal offer · 12mo TD</span>
+                  <span class="lock">Approved</span>
+                </div>
+                <div class="a3-template-row"><span class="field">To</span><span class="val">M. Tran</span></div>
+                <div class="a3-template-row"><span class="field">Rate</span><span class="val highlight">4.65% p.a.</span></div>
+                <div class="a3-template-body">
+                  Hi <span class="merge">{First name}</span> — your term deposit matures on <span class="merge">{Maturity date}</span>. Our 12-month renewal rate is currently <span class="merge">{Current 12mo rate}</span>. <span id="a3-good-personal"></span>
+                </div>
+              </div>
+              <div class="a3-good-outcome" id="a3-good-outcome">
+                <div class="a3-good-outcome-icon">✓</div>
+                <div class="a3-good-outcome-text"><strong>Sent.</strong> Opened. <strong>Product renewed.</strong> Logged to FSC.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="anim-caption">
+          <div class="anim-cap before">
+            <div class="anim-cap-dot"></div>
+            <div>
+              <div class="anim-cap-label">Before</div>
+              <div class="anim-cap-text">Banker leaves Salesforce, drafts in Outlook, searches the intranet for the current rate, sends 12 minutes later. <strong>No FSC record. No compliance trail. Customer calls a competitor.</strong></div>
+            </div>
+          </div>
+          <div class="anim-cap after">
+            <div class="anim-cap-dot"></div>
+            <div>
+              <div class="anim-cap-label">After</div>
+              <div class="anim-cap-text">FSC prompts the action. Banker picks a pre-approved template, adds one personal sentence, sends in 45 seconds. <strong>Audit, attribution, and the product renewal — all on the record.</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       SUMMARY MATRIX
+       ════════════════════════════════════════════════════════════ -->
+  <section class="summary">
+    <div class="page">
+      <h2>Three solutions. One job. <em>Three different points in the same funnel.</em></h2>
+      <p class="lede">Each addresses a distinct leak in the path from intent to advanced application — and each is deployable independently. Side-by-side at a glance:</p>
+
+      <div class="matrix">
+        <div class="matrix-h">Solution</div>
+        <div class="matrix-h">Stage in funnel</div>
+        <div class="matrix-h">Time to live</div>
+        <div class="matrix-h">Complexity</div>
+
+        <div class="matrix-cell">Qualified</div>
+        <div class="matrix-cell">Web visitor → qualified lead</div>
+        <div class="matrix-cell">30 days</div>
+        <div class="matrix-cell muted">Low–Medium</div>
+
+        <div class="matrix-cell">Agentforce SDR</div>
+        <div class="matrix-cell">Lead in CRM → meeting booked</div>
+        <div class="matrix-cell">2–4 weeks (pilot)</div>
+        <div class="matrix-cell muted">Medium</div>
+
+        <div class="matrix-cell">Distributed Marketing &amp; Alerts</div>
+        <div class="matrix-cell">Customer signal → banker action</div>
+        <div class="matrix-cell">4–8 weeks (pilot)</div>
+        <div class="matrix-cell muted">Low–Medium</div>
+      </div>
+    </div>
+  </section>
+
+  <script src="animation.js"></script>
+  <script>
+    /* ───────────────────────────────────────────────────────────
+       Scroll-reveal for [data-animate] outside the slide system
+       (the bundled animation.js only watches .slide.active)
+       ─────────────────────────────────────────────────────────── */
+    (() => {
+      const els = document.querySelectorAll('[data-animate]');
+      const STAGGER = 60;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            const delay = parseInt(el.dataset.animDelay ?? 0, 10);
+            el.style.setProperty('--anim-delay', delay + 'ms');
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => el.classList.add('anim-in'));
+            });
+            io.unobserve(el);
+          }
+        });
+      }, { threshold: 0.18, rootMargin: '0px 0px -80px 0px' });
+      els.forEach(el => io.observe(el));
+    })();
+
+    /* ───────────────────────────────────────────────────────────
+       Animation runners
+       Each returns a sequence object so we can abort/replay.
+       ─────────────────────────────────────────────────────────── */
+
+    /* —— Animation 1 · Piper —— */
+    const pa = {
+      time: document.getElementById('a1-time'),
+      tries: document.getElementById('a1-tries'),
+      triesNum: document.getElementById('a1-tries-num'),
+      amount: document.getElementById('a1-amount'),
+      repay: document.getElementById('a1-repay'),
+      leave: document.getElementById('a1-leave'),
+      chat: document.getElementById('a1-chat'),
+      msg1: document.getElementById('a1-msg1'),
+      msg2: document.getElementById('a1-msg2'),
+      typing: document.getElementById('a1-typing'),
+      empty: document.getElementById('a1-empty'),
+      record: document.getElementById('a1-record'),
+    };
+    const piperMsg = "Looks like you're sizing up a home loan around $850K. Want to chat to a banker tomorrow morning — no application needed?";
+
+    function resetPiper() {
+      pa.time.textContent = '10:58 pm';
+      pa.tries.classList.remove('show');
+      pa.triesNum.textContent = '0';
+      pa.amount.textContent = '750,000';
+      pa.repay.textContent = '$4,572 / mo';
+      pa.leave.classList.remove('show');
+      pa.chat.classList.remove('show');
+      pa.msg1.textContent = '';
+      pa.msg2.classList.remove('show');
+      pa.typing.classList.remove('show');
+      pa.empty.classList.remove('hide');
+      pa.record.classList.remove('show');
+    }
+
+    const piperSeq = makeSequence();
+    function runPiper() {
+      piperSeq.run(async (guard) => {
+        resetPiper();
+        await guard(400);
+
+        // Use calculator — try 1
+        pa.tries.classList.add('show');
+        pa.triesNum.textContent = '1';
+        await guard(700);
+
+        // Try 2 — bump amount
+        pa.amount.textContent = '820,000';
+        pa.repay.textContent = '$5,000 / mo';
+        pa.triesNum.textContent = '2';
+        await guard(700);
+
+        // Try 3 — final amount
+        pa.amount.textContent = '850,000';
+        pa.repay.textContent = '$5,182 / mo';
+        pa.triesNum.textContent = '3';
+        pa.time.textContent = '11:04 pm';
+        await guard(800);
+
+        // She starts to leave
+        pa.leave.classList.add('show');
+        await guard(550);
+
+        // Piper appears
+        pa.chat.classList.add('show');
+        await guard(350);
+        pa.leave.classList.remove('show');
+
+        // Piper types
+        await typeInto(pa.msg1, piperMsg, 20);
+        await guard(350);
+
+        // She thinks (typing dots)
+        pa.typing.classList.add('show');
+        await guard(900);
+        pa.typing.classList.remove('show');
+
+        // She replies
+        pa.msg2.classList.add('show');
+        await guard(550);
+
+        // FSC populates
+        pa.empty.classList.add('hide');
+        await guard(250);
+        pa.record.classList.add('show');
+      });
+    }
+
+    /* —— Animation 2 · Agentforce SDR —— */
+    const sdr = {
+      badDays: document.querySelectorAll('#a2-bad-week .a2-day'),
+      goodDays: document.querySelectorAll('#a2-good-week .a2-day'),
+      badEvents: document.querySelectorAll('#a2-bad-feed .a2-event'),
+      goodEvents: document.querySelectorAll('#a2-good-feed .a2-event'),
+      badOut: document.getElementById('a2-bad-out'),
+      goodOut: document.getElementById('a2-good-out'),
+    };
+
+    function resetSdr() {
+      sdr.badDays.forEach(d => d.classList.remove('active'));
+      sdr.goodDays.forEach(d => d.classList.remove('active'));
+      sdr.badEvents.forEach(e => e.classList.remove('show'));
+      sdr.goodEvents.forEach(e => e.classList.remove('show'));
+      sdr.badOut.classList.remove('show');
+      sdr.goodOut.classList.remove('show');
+    }
+
+    /* Map events to days: bad path Mon(0)/Tue–Thu(1-3)/Fri(4);
+       good path Mon(0)/Tue(1)/Tue(1)/Thu(3)/Thu(3) */
+    const sdrSeq = makeSequence();
+    function runSdr() {
+      sdrSeq.run(async (guard) => {
+        resetSdr();
+        await guard(300);
+
+        const days = [0, 1, 2, 3, 4];
+        // Events fire alongside the day they belong to
+        // bad mapping by day -> event indices (1-based stored as data-i)
+        const badByDay = { 0: [1], 1: [], 2: [2], 3: [], 4: [3] };
+        const goodByDay = { 0: [1], 1: [2, 3], 2: [], 3: [4, 5], 4: [] };
+
+        for (const d of days) {
+          sdr.badDays[d].classList.add('active');
+          sdr.goodDays[d].classList.add('active');
+
+          // Fire matching events on both sides
+          const badIs = badByDay[d];
+          const goodIs = goodByDay[d];
+          badIs.forEach(i => sdr.badEvents[i - 1].classList.add('show'));
+          goodIs.forEach(i => sdr.goodEvents[i - 1].classList.add('show'));
+
+          await guard(700);
+        }
+
+        await guard(250);
+        sdr.badOut.classList.add('show');
+        sdr.goodOut.classList.add('show');
+      });
+    }
+
+    /* —— Animation 3 · DM&A —— */
+    const dma = {
+      badClock: document.getElementById('a3-bad-clock'),
+      goodClock: document.getElementById('a3-good-clock'),
+      badSubj: document.getElementById('a3-bad-subj'),
+      badBody: document.getElementById('a3-bad-body'),
+      badSearch: document.getElementById('a3-bad-search'),
+      badOutcome: document.getElementById('a3-bad-outcome'),
+      goodPrompt: document.getElementById('a3-good-prompt'),
+      goodTemplate: document.getElementById('a3-good-template'),
+      goodPersonal: document.getElementById('a3-good-personal'),
+      goodOutcome: document.getElementById('a3-good-outcome'),
+    };
+
+    function fmtClock(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function resetDma() {
+      dma.badClock.textContent = '00:00';
+      dma.goodClock.textContent = '00:00';
+      dma.badSubj.textContent = '';
+      dma.badBody.innerHTML = '<span class="a3-outlook-cursor"></span>';
+      dma.badSearch.classList.remove('show');
+      dma.badOutcome.classList.remove('show');
+      dma.goodPrompt.classList.remove('show');
+      dma.goodTemplate.classList.remove('show');
+      dma.goodPersonal.textContent = '';
+      dma.goodOutcome.classList.remove('show');
+    }
+
+    /* Two parallel timelines:
+       Bad: types subj, types body, searches intranet, comes back, sends at 12:14
+       Good: prompt appears, template opens, banker adds one sentence, sent at 00:45 */
+    const dmaSeq = makeSequence();
+    function runDma() {
+      dmaSeq.run(async (guard) => {
+        resetDma();
+        await guard(300);
+
+        // Start clocks in parallel — different speeds
+        let badSecs = 0, goodSecs = 0;
+        const clockInterval = setInterval(() => {
+          if (badSecs < 12 * 60 + 14) { badSecs += 7; dma.badClock.textContent = fmtClock(Math.min(badSecs, 12*60+14)); }
+          if (goodSecs < 45) { goodSecs += 1; dma.goodClock.textContent = fmtClock(Math.min(goodSecs, 45)); }
+        }, 60);
+
+        // Good path · fast track
+        dma.goodPrompt.classList.add('show');
+        await guard(550);
+        dma.goodTemplate.classList.add('show');
+        await guard(500);
+
+        // Banker types one personal sentence into the template
+        await typeInto(dma.goodPersonal, "Happy to chat about your options before maturity — let me know what works.", 16);
+        await guard(300);
+
+        // Bad path · slow track — runs in parallel-feeling chunks
+        await typeInto(dma.badSubj, "Your term deposit", 24);
+        await guard(150);
+
+        dma.badBody.innerHTML = '';
+        await typeInto(dma.badBody, "Hi M. Tran, Your TD is maturing on", 22);
+        await guard(200);
+
+        // Pop intranet search
+        dma.badSearch.classList.add('show');
+        await guard(900);
+        dma.badSearch.classList.remove('show');
+        await guard(200);
+
+        // Continue typing after intranet
+        await typeInto(dma.badBody, "Hi M. Tran, Your TD is maturing on 28 May. Our current 12-month rate is 4.65%.", 18);
+        await guard(300);
+
+        // Good outcome fires earlier
+        dma.goodOutcome.classList.add('show');
+        await guard(400);
+
+        // Bad outcome later
+        clearInterval(clockInterval);
+        dma.badClock.textContent = '12:14';
+        dma.goodClock.textContent = '00:45';
+        await guard(150);
+        dma.badOutcome.classList.add('show');
+      });
+    }
+
+    /* ───────────────────────────────────────────────────────────
+       Trigger animations when they enter the viewport
+       ─────────────────────────────────────────────────────────── */
+    const playOnce = { piper: false, sdr: false, dma: false };
+    const runners = { piper: runPiper, sdr: runSdr, dma: runDma };
+
+    const stageIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const key = entry.target.dataset.anim;
+        if (!playOnce[key]) {
+          playOnce[key] = true;
+          runners[key]();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    document.querySelectorAll('#anim-piper, #anim-sdr, #anim-dma').forEach(el => {
+      el.dataset.anim = el.id.replace('anim-', '');
+      stageIO.observe(el);
+    });
+
+    /* Replay buttons */
+    document.querySelectorAll('.anim-replay').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.replay;
+        runners[key] && runners[key]();
+      });
+    });
+
+    /* Set initial reset state so things aren't flashed before entry */
+    resetPiper();
+    resetSdr();
+    resetDma();
+  </script>
+</body>
+</html>
